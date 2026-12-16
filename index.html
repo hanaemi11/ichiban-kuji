@@ -1,109 +1,133 @@
-from pathlib import Path
-import zipfile, textwrap
-
-base = Path("/mnt/data/ichiban_kuji")
-base.mkdir(exist_ok=True)
-
-html = r'''<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#11100e">
-<title>이치방쿠지 | 제일복권</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f36b21">
+<title>ICHIBAN KUJI | 제일복권</title>
 <style>
-:root{--gold:#d8b56b;--gold2:#f4dfa5;--ink:#11100e;--panel:#1b1915;--muted:#b9ad96}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#30271a 0,#11100e 52%,#090909 100%);color:#f8f2e7;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;min-height:100vh}
-.wrap{max-width:1050px;margin:auto;padding:28px 18px 48px}.top{text-align:center;padding:22px 0 26px;border-bottom:1px solid #6d5832}
-.kicker{letter-spacing:.35em;color:var(--gold);font-size:12px}.brand{font-family:Georgia,serif;font-size:clamp(38px,8vw,66px);letter-spacing:.08em;margin:8px 0;color:var(--gold2);text-shadow:0 2px 20px #8e682b55}
-.sub{color:var(--muted);letter-spacing:.15em;font-size:13px}.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0}
-.pill{border:1px solid #6b5735;border-radius:999px;padding:8px 14px;color:#ead8ae;font-size:13px}
-.panel{background:linear-gradient(145deg,#211e18,#151411);border:1px solid #6b5735;border-radius:18px;padding:20px;box-shadow:0 12px 36px #0008;margin:18px 0}
-.panel h2{margin:0 0 14px;color:var(--gold2);font-size:18px;letter-spacing:.06em}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-input{background:#0d0c0a;border:1px solid #75603b;border-radius:10px;color:white;padding:13px 14px;font-size:16px;min-width:0;flex:1}
-button{cursor:pointer;border:1px solid var(--gold);border-radius:10px;padding:12px 16px;font-size:14px;font-weight:700;background:linear-gradient(135deg,#f0d99f,#b78c43);color:#17120a}
-button.secondary{background:#211e18;color:#e9d5a6;border-color:#75603b}button:disabled{opacity:.3;cursor:not-allowed}
-.ticket-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.ticket{min-height:104px;border:1px solid #94733e;border-radius:12px;background:linear-gradient(145deg,#29231a,#13110e);color:var(--gold2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
-.ticket:before{content:"";position:absolute;inset:5px;border:1px solid #725a32;border-radius:8px;pointer-events:none}.ticket strong{font-family:Georgia,serif;font-size:28px}.ticket span{font-size:11px;letter-spacing:.12em}.ticket.used{background:#171512;color:#77705f;border-color:#494033}.ticket.used strong{font-size:20px}
-.result{display:none;text-align:center;padding:24px 12px}.result.show{display:block}.result .grade{font-family:Georgia,serif;font-size:clamp(44px,10vw,76px);color:var(--gold2);margin:8px}.result .desc{color:#e6d7b7}
-.history{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto}.history-item{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #3b3326;padding:8px 2px;color:#ded2b9;font-size:14px}
-.prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.prize{border:1px solid #51452f;border-radius:10px;padding:10px;color:#e8d9b8;font-size:13px}.prize b{color:var(--gold2);font-size:18px;margin-right:6px}
-.note{color:#9e927b;font-size:12px;line-height:1.6}.actions{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:600px){.ticket-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ticket{min-height:88px}.wrap{padding:16px 12px 32px}.panel{padding:15px}}
+:root{--orange:#f36b21;--deep:#d94d13;--cream:#fff8ef;--ink:#30251f;--line:#f4c5a8}
+*{box-sizing:border-box} body{margin:0;background:#fff7ef;color:var(--ink);font-family:Arial,"Noto Sans KR",sans-serif}
+header{background:var(--orange);color:white;padding:22px 16px 18px;text-align:center;border-bottom:7px solid #e65317}
+.brand{font-size:12px;letter-spacing:4px;font-weight:900}.logo{font-size:clamp(34px,8vw,54px);font-weight:1000;letter-spacing:-2px;margin:5px 0 0;text-shadow:2px 3px 0 #c94712}.sub{font-size:12px;letter-spacing:2px;font-weight:800}
+main{max-width:760px;margin:auto;padding:18px 14px 42px}
+.poster{background:white;border:3px solid var(--orange);border-radius:18px;padding:17px;text-align:center;box-shadow:0 5px 0 #f3c4a6;margin-bottom:16px}
+.poster .tag{display:inline-block;background:var(--orange);color:#fff;padding:5px 12px;border-radius:3px;font-weight:900;font-size:12px;letter-spacing:1px}
+.poster h1{font-size:25px;margin:10px 0 4px}.poster p{font-size:13px;color:#806b5e;margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat small{display:block;color:#987b69;font-size:11px;font-weight:800}.stat strong{display:block;color:var(--deep);font-size:25px;margin-top:3px}
+.section-title{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:1000;margin:22px 2px 11px}.section-title:before{content:"";width:7px;height:21px;background:var(--orange);border-radius:4px}
+.prize-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.prize{background:white;border:1.5px solid #f0c5a8;border-radius:10px;text-align:center;padding:9px 3px 8px;min-width:0}
+.prize b{display:block;color:var(--orange);font-size:17px}.prize span{font-size:10px;color:#8a7467;display:block;margin-top:3px}.prize em{display:block;font-style:normal;font-size:11px;font-weight:900;margin-top:5px}
+.draw-area{background:#fff;border:2px solid var(--orange);border-radius:16px;padding:15px;margin-top:16px;text-align:center}
+.draw-area p{font-size:13px;color:#806b5e;line-height:1.55}
+.ticket-wrap{position:relative;max-width:440px;margin:17px auto 10px;touch-action:pan-y}
+.ticket{position:relative;overflow:hidden;min-height:178px;border:3px solid var(--orange);border-radius:8px;background:#fffaf4;box-shadow:0 5px 0 #f4c4a5}
+.ticket-inner{padding:17px 15px 20px;min-height:172px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ticket-kicker{font-size:11px;letter-spacing:3px;color:var(--orange);font-weight:900}
+.ticket-prize{font-size:34px;font-weight:1000;color:var(--deep);margin:5px 0}
+.ticket-name{font-size:14px;font-weight:800}
+.ticket-hint{font-size:11px;color:#9b8171;margin-top:7px}
+.tear-cover{position:absolute;inset:0;background:repeating-linear-gradient(135deg,#f47a32 0 12px,#f36b21 12px 24px);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .7s ease,opacity .7s ease;z-index:2}
+.tear-cover:before,.tear-cover:after{content:"";position:absolute;left:12px;right:12px;border-top:2px dashed rgba(255,255,255,.8)}
+.tear-cover:before{top:13px}.tear-cover:after{bottom:13px}
+.cover-logo{font-size:26px;font-weight:1000;letter-spacing:1px;text-shadow:1px 2px #bd4210}
+.cover-sub{font-size:11px;letter-spacing:3px;margin-top:4px}
+.tear-tab{position:absolute;z-index:3;right:0;top:50%;transform:translateY(-50%);background:#fff;color:var(--deep);border:2px solid var(--deep);border-right:0;border-radius:8px 0 0 8px;padding:10px 8px;font-size:11px;font-weight:1000;writing-mode:vertical-rl;cursor:ew-resize;touch-action:none}
+.ticket.revealed .tear-cover{transform:translateX(110%) rotate(8deg);opacity:0;pointer-events:none}
+.ticket.revealed .tear-tab{display:none}
+.ticket.revealed{animation:pop .45s ease}
+@keyframes pop{50%{transform:scale(1.025)}}
+button{border:0;border-radius:999px;background:var(--orange);color:white;font-size:16px;font-weight:900;padding:14px 25px;cursor:pointer;box-shadow:0 4px 0 #c94c16}
+button:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.secondary{background:#fff;color:var(--deep);border:2px solid var(--orange);box-shadow:none;padding:9px 16px;font-size:12px}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.message{min-height:20px;font-size:12px;color:#a05c35;margin-top:8px}
+.history{background:white;border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.history-row{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed #f1d7c7;font-size:13px}
+.history-row:last-child{border:0}.history-row b{color:var(--deep)}
+.empty{color:#a58f81;text-align:center;padding:15px;font-size:12px}
+footer{text-align:center;color:#b39a89;font-size:10px;margin:24px 0 0}
+@media(max-width:420px){.prize-grid{gap:4px}.prize{padding:8px 1px}.prize b{font-size:15px}.prize span{font-size:9px}.prize em{font-size:10px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><div class="kicker">THE GRAND LOTTERY</div><div class="brand">ICHIBAN KUJI</div><div class="sub">제일복권 · 오늘의 행운을 뽑아보세요</div></header>
-<div class="stats"><div class="pill">전체 티켓 <b id="total">30</b>장</div><div class="pill">남은 티켓 <b id="remaining">30</b>장</div><div class="pill">참여 인원 <b id="people">0</b>명</div></div>
-<section class="panel">
-<h2>✦ 참가자 정보</h2><div class="row"><input id="player" maxlength="20" placeholder="이름 또는 별명을 입력해 주세요"><button id="start">참가 등록</button></div>
-<p class="note">이름을 입력하고 참가 등록한 뒤 원하는 티켓을 선택하세요. 한 번 뽑은 티켓은 다시 선택할 수 없습니다.</p>
-</section>
-<section class="panel"><h2>✦ 행운의 티켓을 선택하세요</h2><div class="ticket-grid" id="tickets"></div></section>
-<section class="panel result" id="result" aria-live="polite"><div class="kicker">CONGRATULATIONS</div><div class="grade" id="grade">A상</div><div class="desc" id="prizeText"></div><p class="note" id="lastText"></p><button class="secondary" id="closeResult">확인</button></section>
-<section class="panel"><h2>✦ 경품 라인업</h2><div class="prizes">
-<div class="prize"><b>A상</b> 1개</div><div class="prize"><b>B상</b> 2개</div><div class="prize"><b>C상</b> 4개</div><div class="prize"><b>D상</b> 8개</div><div class="prize"><b>E상</b> 15개</div><div class="prize"><b>LAST ONE</b> 마지막 티켓 보너스</div>
-</div><p class="note">기본 경품 구성은 총 30장 기준입니다. 마지막 티켓을 뽑은 사람에게는 기본 경품과 함께 LAST ONE 보너스가 표시됩니다.</p></section>
-<section class="panel"><h2>✦ 추첨 기록</h2><div class="history" id="history"><div class="note">아직 추첨 기록이 없습니다.</div></div><div class="actions" style="margin-top:16px"><button class="secondary" id="export">기록 CSV 저장</button><button class="secondary" id="reset">전체 초기화</button></div><p class="note">추첨 기록은 현재 브라우저에 저장됩니다. 같은 아이패드와 같은 브라우저에서 이어서 사용할 수 있습니다. 브라우저 데이터 삭제 시 기록이 사라질 수 있으니 필요하면 CSV로 저장하세요.</p></section>
-</div>
+<header><div class="brand">BANDAI SPIRITS PRESENTS</div><div class="logo">一番くじ</div><div class="sub">ICHIBAN KUJI · 제일복권</div></header>
+<main>
+  <section class="poster">
+    <span class="tag">SPECIAL LOTTERY</span>
+    <h1>오늘의 제일복권</h1>
+    <p>티켓을 한 장 선택하고, 종이를 찢어 결과를 확인하세요!</p>
+  </section>
+  <div class="stats">
+    <div class="stat"><small>남은 티켓</small><strong id="remaining">30</strong></div>
+    <div class="stat"><small>뽑은 티켓</small><strong id="drawn">0</strong></div>
+  </div>
+  <div class="section-title">경품 라인업</div>
+  <div class="prize-grid">
+    <div class="prize"><b>A상</b><span>최고 등급</span><em>1개</em></div>
+    <div class="prize"><b>B상</b><span>스페셜</span><em>2개</em></div>
+    <div class="prize"><b>C상</b><span>레어</span><em>4개</em></div>
+    <div class="prize"><b>D상</b><span>굿즈</span><em>8개</em></div>
+    <div class="prize"><b>E상</b><span>참가상</span><em>15개</em></div>
+  </div>
+  <section class="draw-area">
+    <div class="section-title" style="justify-content:center;margin-top:3px">복권 뽑기</div>
+    <p>아래 버튼을 눌러 티켓을 준비한 다음,<br>주황색 티켓의 오른쪽 탭을 왼쪽에서 오른쪽으로 밀어 뜯어보세요.</p>
+    <div class="ticket-wrap">
+      <div class="ticket" id="ticket">
+        <div class="ticket-inner">
+          <div class="ticket-kicker">YOUR RESULT</div>
+          <div class="ticket-prize" id="prizeLetter">???</div>
+          <div class="ticket-name" id="prizeName">당첨 결과가 여기에 표시됩니다</div>
+          <div class="ticket-hint" id="prizeHint">티켓을 뜯어 확인하세요!</div>
+        </div>
+        <div class="tear-cover" id="cover"><div class="cover-logo">一番くじ</div><div class="cover-sub">PULL & REVEAL</div><div class="ticket-hint" style="color:#fff">SPECIAL TICKET</div></div>
+        <div class="tear-tab" id="tearTab">여기를 밀어 뜯기 ◀</div>
+      </div>
+    </div>
+    <div class="message" id="message">먼저 티켓을 준비해 주세요.</div>
+    <button id="drawBtn">티켓 한 장 뽑기</button>
+    <div class="controls">
+      <button class="secondary" id="resetBtn">새 판 시작</button>
+      <button class="secondary" id="csvBtn">결과 저장하기</button>
+    </div>
+  </section>
+  <div class="section-title">당첨 기록</div>
+  <section class="history" id="history"><div class="empty">아직 뽑은 티켓이 없습니다.</div></section>
+  <footer>본 페이지의 추첨 기록은 현재 사용 중인 브라우저에 저장됩니다.</footer>
+</main>
 <script>
-const KEY='ichiban-kuji-state-v1';
-const prizePool=['A상','B상','B상','C상','C상','C상','C상',...Array(8).fill('D상'),...Array(15).fill('E상')];
-let state;
-function fresh(){const pool=[...prizePool];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return {prizes:pool,drawn:[],history:[],player:''};}
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.prizes)&&Array.isArray(x.drawn)&&Array.isArray(x.history))return x;}catch(e){}return fresh();}
-function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+const TOTAL=30, initial=[...Array(1).fill("A"),...Array(2).fill("B"),...Array(4).fill("C"),...Array(8).fill("D"),...Array(15).fill("E")];
+const names={A:"A상 당첨!",B:"B상 당첨!",C:"C상 당첨!",D:"D상 당첨!",E:"E상 당첨!"};
+let bag=[],history=[],pending=null,revealed=false,dragging=false,startX=0,lastX=0;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("ichibanKujiBag",JSON.stringify(bag));localStorage.setItem("ichibanKujiHistory",JSON.stringify(history))}
+function load(){try{bag=JSON.parse(localStorage.getItem("ichibanKujiBag"))||[...initial];history=JSON.parse(localStorage.getItem("ichibanKujiHistory"))||[]}catch(e){bag=[...initial];history=[]}}
 function render(){
- document.getElementById('total').textContent=state.prizes.length;
- document.getElementById('remaining').textContent=state.prizes.length-state.drawn.length;
- document.getElementById('people').textContent=new Set(state.history.map(x=>x.player)).size;
- const grid=document.getElementById('tickets');grid.innerHTML='';
- state.prizes.forEach((p,i)=>{const used=state.drawn.includes(i);const b=document.createElement('button');b.className='ticket'+(used?' used':'');b.disabled=used;b.innerHTML=used?'<strong>✓</strong><span>DRAWN</span>':`<strong>${String(i+1).padStart(2,'0')}</strong><span>SELECT TICKET</span>`;b.addEventListener('click',()=>draw(i));grid.appendChild(b);});
- const h=document.getElementById('history');h.innerHTML=state.history.length?'':'<div class="note">아직 추첨 기록이 없습니다.</div>';
- [...state.history].reverse().forEach(x=>{const d=document.createElement('div');d.className='history-item';const a=document.createElement('span');a.textContent=`${x.player} · ${String(x.ticket).padStart(2,'0')}번`;const z=document.createElement('b');z.textContent=x.prize+(x.last?' + LAST ONE':'');d.append(a,z);h.appendChild(d);});
+ $("remaining").textContent=bag.length;$("drawn").textContent=history.length;
+ $("history").innerHTML=history.length?history.slice().reverse().map((x,i)=>`<div class="history-row"><span>${history.length-i}번째 추첨</span><b>${x.prize} · ${x.name}</b></div>`).join(""):'<div class="empty">아직 뽑은 티켓이 없습니다.</div>';
+ $("drawBtn").disabled=bag.length===0||pending!==null;
 }
-function draw(i){
- if(!state.player){alert('먼저 참가자 이름을 입력하고 참가 등록해 주세요.');return;}
- if(state.drawn.includes(i))return;
- const last=state.drawn.length===state.prizes.length-1;
- const prize=state.prizes[i];state.drawn.push(i);state.history.push({player:state.player,ticket:i+1,prize,last,time:new Date().toLocaleString('ko-KR')});save();render();
- document.getElementById('grade').textContent=prize;document.getElementById('prizeText').textContent=`${state.player}님, 축하합니다! ${prize} 당첨!`;document.getElementById('lastText').textContent=last?'마지막 티켓의 주인공! LAST ONE 보너스도 획득했습니다.':'';document.getElementById('result').classList.add('show');
+function resetTicket(){ $("ticket").classList.remove("revealed");$("prizeLetter").textContent="???";$("prizeName").textContent="당첨 결과가 여기에 표시됩니다";$("prizeHint").textContent="티켓을 뜯어 확인하세요!";$("message").textContent="티켓을 준비해 주세요.";revealed=false}
+$("drawBtn").addEventListener("click",()=>{
+ if(!bag.length||pending)return;
+ const idx=Math.floor(Math.random()*bag.length);pending=bag.splice(idx,1)[0];save();resetTicket();$("message").textContent="티켓이 준비됐어요! 오른쪽 탭을 밀어 뜯어보세요.";render();
+});
+function reveal(){
+ if(!pending||revealed)return;revealed=true;
+ $("ticket").classList.add("revealed");$("prizeLetter").textContent=pending+"상";$("prizeName").textContent=names[pending];$("prizeHint").textContent="축하합니다!";$("message").textContent="당첨 결과를 확인했어요!";
+ history.push({prize:pending,name:names[pending],time:new Date().toISOString()});pending=null;save();render();
 }
-document.getElementById('start').onclick=()=>{const v=document.getElementById('player').value.trim();if(!v){alert('이름 또는 별명을 입력해 주세요.');return;}state.player=v;save();alert(`${v}님, 티켓을 선택해 주세요!`);};
-document.getElementById('closeResult').onclick=()=>document.getElementById('result').classList.remove('show');
-document.getElementById('reset').onclick=()=>{if(confirm('모든 추첨 기록과 결과를 초기화할까요?')){state=fresh();save();document.getElementById('player').value='';document.getElementById('result').classList.remove('show');render();}};
-document.getElementById('export').onclick=()=>{const rows=[['이름','티켓','경품','LAST ONE','추첨 시각'],...state.history.map(x=>[x.player,x.ticket,x.prize,x.last?'Y':'',x.time])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='ichiban-kuji-history.csv';a.click();URL.revokeObjectURL(url);};
-state=load();render();
+const tab=$("tearTab");
+tab.addEventListener("pointerdown",e=>{if(!pending||revealed)return;dragging=true;startX=e.clientX;lastX=startX;tab.setPointerCapture(e.pointerId);});
+tab.addEventListener("pointermove",e=>{if(!dragging)return;lastX=e.clientX;const distance=Math.max(0,lastX-startX);if(distance>75)reveal();});
+function endDrag(){dragging=false}
+tab.addEventListener("pointerup",endDrag);tab.addEventListener("pointercancel",endDrag);
+$("resetBtn").addEventListener("click",()=>{if(!confirm("현재 판의 추첨 기록과 남은 티켓을 모두 초기화하고 새 판을 시작할까요?"))return;bag=[...initial];history=[];pending=null;save();resetTicket();render()});
+$("csvBtn").addEventListener("click",()=>{if(!history.length){alert("저장할 추첨 결과가 없습니다.");return}const rows=[["순번","등급","결과"],...history.map((x,i)=>[i+1,x.prize,x.name])];const csv="\uFEFF"+rows.map(r=>r.join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="ichiban-kuji-results.csv";a.click();URL.revokeObjectURL(a.href)});
+load();render();resetTicket();
 </script>
-</body></html>'''
-
-(base / "index.html").write_text(html, encoding="utf-8")
-(base / "README.txt").write_text("""이치방쿠지 웹사이트 파일
-
-[GitHub Pages에 게시하기]
-1. GitHub 저장소(ichiban-kuji)에 들어갑니다.
-2. Add file > Upload files를 선택합니다.
-3. 압축을 푼 폴더 안의 index.html을 업로드합니다.
-4. Commit changes를 누릅니다.
-5. Settings > Pages에서 Deploy from a branch를 선택합니다.
-6. Branch: main, Folder: /(root)를 선택하고 Save를 누릅니다.
-7. 잠시 기다리면 https://깃허브아이디.github.io/ichiban-kuji/ 주소로 접속할 수 있습니다.
-
-[기능]
-- 티켓 30장, A~E상 추첨
-- 참가자 이름 입력, 티켓 선택 및 중복 선택 방지
-- 마지막 티켓 LAST ONE 보너스
-- 추첨 기록, CSV 저장, 전체 초기화
-- 같은 기기/같은 브라우저의 localStorage에 진행 상태 저장
-
-주의: GitHub Pages 사이트와 저장소를 공개하면 누구나 사이트에 접속할 수 있습니다.
-""", encoding="utf-8")
-zip_path=Path("/mnt/data/ichiban-kuji-website.zip")
-with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
-    z.write(base/"index.html","ichiban-kuji/index.html")
-    z.write(base/"README.txt","ichiban-kuji/README.txt")
-print(f"ZIP created: {zip_path} ({zip_path.stat().st_size} bytes)")
-print(f"HTML created: {base/'index.html'} ({(base/'index.html').stat().st_size} bytes)")
+</body></html>
