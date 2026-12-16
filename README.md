@@ -8,7 +8,7 @@
 4. Commit changes를 누릅니다.
 5. Settings > Pages에서 Deploy from a branch를 선택합니다.
 6. Branch: main, Folder: /(root)를 선택하고 Save를 누릅니다.
-7. 잠시 기다리면 https://깃허브아이디.github.io/ichiban-kuji/ 주소로 접속할 수 있습니다.
+7. 잠시 기다리면 https://hanaemi11.github.io/ichiban-kuji/ 주소로 접속할 수 있습니다.
 
 [기능]
 - 티켓 30장, A~E상 추첨
