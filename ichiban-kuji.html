@@ -1,0 +1,109 @@
+from pathlib import Path
+import zipfile, textwrap
+
+base = Path("/mnt/data/ichiban_kuji")
+base.mkdir(exist_ok=True)
+
+html = r'''<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11100e">
+<title>이치방쿠지 | 제일복권</title>
+<style>
+:root{--gold:#d8b56b;--gold2:#f4dfa5;--ink:#11100e;--panel:#1b1915;--muted:#b9ad96}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#30271a 0,#11100e 52%,#090909 100%);color:#f8f2e7;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:28px 18px 48px}.top{text-align:center;padding:22px 0 26px;border-bottom:1px solid #6d5832}
+.kicker{letter-spacing:.35em;color:var(--gold);font-size:12px}.brand{font-family:Georgia,serif;font-size:clamp(38px,8vw,66px);letter-spacing:.08em;margin:8px 0;color:var(--gold2);text-shadow:0 2px 20px #8e682b55}
+.sub{color:var(--muted);letter-spacing:.15em;font-size:13px}.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0}
+.pill{border:1px solid #6b5735;border-radius:999px;padding:8px 14px;color:#ead8ae;font-size:13px}
+.panel{background:linear-gradient(145deg,#211e18,#151411);border:1px solid #6b5735;border-radius:18px;padding:20px;box-shadow:0 12px 36px #0008;margin:18px 0}
+.panel h2{margin:0 0 14px;color:var(--gold2);font-size:18px;letter-spacing:.06em}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input{background:#0d0c0a;border:1px solid #75603b;border-radius:10px;color:white;padding:13px 14px;font-size:16px;min-width:0;flex:1}
+button{cursor:pointer;border:1px solid var(--gold);border-radius:10px;padding:12px 16px;font-size:14px;font-weight:700;background:linear-gradient(135deg,#f0d99f,#b78c43);color:#17120a}
+button.secondary{background:#211e18;color:#e9d5a6;border-color:#75603b}button:disabled{opacity:.3;cursor:not-allowed}
+.ticket-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.ticket{min-height:104px;border:1px solid #94733e;border-radius:12px;background:linear-gradient(145deg,#29231a,#13110e);color:var(--gold2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
+.ticket:before{content:"";position:absolute;inset:5px;border:1px solid #725a32;border-radius:8px;pointer-events:none}.ticket strong{font-family:Georgia,serif;font-size:28px}.ticket span{font-size:11px;letter-spacing:.12em}.ticket.used{background:#171512;color:#77705f;border-color:#494033}.ticket.used strong{font-size:20px}
+.result{display:none;text-align:center;padding:24px 12px}.result.show{display:block}.result .grade{font-family:Georgia,serif;font-size:clamp(44px,10vw,76px);color:var(--gold2);margin:8px}.result .desc{color:#e6d7b7}
+.history{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto}.history-item{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #3b3326;padding:8px 2px;color:#ded2b9;font-size:14px}
+.prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.prize{border:1px solid #51452f;border-radius:10px;padding:10px;color:#e8d9b8;font-size:13px}.prize b{color:var(--gold2);font-size:18px;margin-right:6px}
+.note{color:#9e927b;font-size:12px;line-height:1.6}.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.ticket-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ticket{min-height:88px}.wrap{padding:16px 12px 32px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="kicker">THE GRAND LOTTERY</div><div class="brand">ICHIBAN KUJI</div><div class="sub">제일복권 · 오늘의 행운을 뽑아보세요</div></header>
+<div class="stats"><div class="pill">전체 티켓 <b id="total">30</b>장</div><div class="pill">남은 티켓 <b id="remaining">30</b>장</div><div class="pill">참여 인원 <b id="people">0</b>명</div></div>
+<section class="panel">
+<h2>✦ 참가자 정보</h2><div class="row"><input id="player" maxlength="20" placeholder="이름 또는 별명을 입력해 주세요"><button id="start">참가 등록</button></div>
+<p class="note">이름을 입력하고 참가 등록한 뒤 원하는 티켓을 선택하세요. 한 번 뽑은 티켓은 다시 선택할 수 없습니다.</p>
+</section>
+<section class="panel"><h2>✦ 행운의 티켓을 선택하세요</h2><div class="ticket-grid" id="tickets"></div></section>
+<section class="panel result" id="result" aria-live="polite"><div class="kicker">CONGRATULATIONS</div><div class="grade" id="grade">A상</div><div class="desc" id="prizeText"></div><p class="note" id="lastText"></p><button class="secondary" id="closeResult">확인</button></section>
+<section class="panel"><h2>✦ 경품 라인업</h2><div class="prizes">
+<div class="prize"><b>A상</b> 1개</div><div class="prize"><b>B상</b> 2개</div><div class="prize"><b>C상</b> 4개</div><div class="prize"><b>D상</b> 8개</div><div class="prize"><b>E상</b> 15개</div><div class="prize"><b>LAST ONE</b> 마지막 티켓 보너스</div>
+</div><p class="note">기본 경품 구성은 총 30장 기준입니다. 마지막 티켓을 뽑은 사람에게는 기본 경품과 함께 LAST ONE 보너스가 표시됩니다.</p></section>
+<section class="panel"><h2>✦ 추첨 기록</h2><div class="history" id="history"><div class="note">아직 추첨 기록이 없습니다.</div></div><div class="actions" style="margin-top:16px"><button class="secondary" id="export">기록 CSV 저장</button><button class="secondary" id="reset">전체 초기화</button></div><p class="note">추첨 기록은 현재 브라우저에 저장됩니다. 같은 아이패드와 같은 브라우저에서 이어서 사용할 수 있습니다. 브라우저 데이터 삭제 시 기록이 사라질 수 있으니 필요하면 CSV로 저장하세요.</p></section>
+</div>
+<script>
+const KEY='ichiban-kuji-state-v1';
+const prizePool=['A상','B상','B상','C상','C상','C상','C상',...Array(8).fill('D상'),...Array(15).fill('E상')];
+let state;
+function fresh(){const pool=[...prizePool];for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return {prizes:pool,drawn:[],history:[],player:''};}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.prizes)&&Array.isArray(x.drawn)&&Array.isArray(x.history))return x;}catch(e){}return fresh();}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function render(){
+ document.getElementById('total').textContent=state.prizes.length;
+ document.getElementById('remaining').textContent=state.prizes.length-state.drawn.length;
+ document.getElementById('people').textContent=new Set(state.history.map(x=>x.player)).size;
+ const grid=document.getElementById('tickets');grid.innerHTML='';
+ state.prizes.forEach((p,i)=>{const used=state.drawn.includes(i);const b=document.createElement('button');b.className='ticket'+(used?' used':'');b.disabled=used;b.innerHTML=used?'<strong>✓</strong><span>DRAWN</span>':`<strong>${String(i+1).padStart(2,'0')}</strong><span>SELECT TICKET</span>`;b.addEventListener('click',()=>draw(i));grid.appendChild(b);});
+ const h=document.getElementById('history');h.innerHTML=state.history.length?'':'<div class="note">아직 추첨 기록이 없습니다.</div>';
+ [...state.history].reverse().forEach(x=>{const d=document.createElement('div');d.className='history-item';const a=document.createElement('span');a.textContent=`${x.player} · ${String(x.ticket).padStart(2,'0')}번`;const z=document.createElement('b');z.textContent=x.prize+(x.last?' + LAST ONE':'');d.append(a,z);h.appendChild(d);});
+}
+function draw(i){
+ if(!state.player){alert('먼저 참가자 이름을 입력하고 참가 등록해 주세요.');return;}
+ if(state.drawn.includes(i))return;
+ const last=state.drawn.length===state.prizes.length-1;
+ const prize=state.prizes[i];state.drawn.push(i);state.history.push({player:state.player,ticket:i+1,prize,last,time:new Date().toLocaleString('ko-KR')});save();render();
+ document.getElementById('grade').textContent=prize;document.getElementById('prizeText').textContent=`${state.player}님, 축하합니다! ${prize} 당첨!`;document.getElementById('lastText').textContent=last?'마지막 티켓의 주인공! LAST ONE 보너스도 획득했습니다.':'';document.getElementById('result').classList.add('show');
+}
+document.getElementById('start').onclick=()=>{const v=document.getElementById('player').value.trim();if(!v){alert('이름 또는 별명을 입력해 주세요.');return;}state.player=v;save();alert(`${v}님, 티켓을 선택해 주세요!`);};
+document.getElementById('closeResult').onclick=()=>document.getElementById('result').classList.remove('show');
+document.getElementById('reset').onclick=()=>{if(confirm('모든 추첨 기록과 결과를 초기화할까요?')){state=fresh();save();document.getElementById('player').value='';document.getElementById('result').classList.remove('show');render();}};
+document.getElementById('export').onclick=()=>{const rows=[['이름','티켓','경품','LAST ONE','추첨 시각'],...state.history.map(x=>[x.player,x.ticket,x.prize,x.last?'Y':'',x.time])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='ichiban-kuji-history.csv';a.click();URL.revokeObjectURL(url);};
+state=load();render();
+</script>
+</body></html>'''
+
+(base / "index.html").write_text(html, encoding="utf-8")
+(base / "README.txt").write_text("""이치방쿠지 웹사이트 파일
+
+[GitHub Pages에 게시하기]
+1. GitHub 저장소(ichiban-kuji)에 들어갑니다.
+2. Add file > Upload files를 선택합니다.
+3. 압축을 푼 폴더 안의 index.html을 업로드합니다.
+4. Commit changes를 누릅니다.
+5. Settings > Pages에서 Deploy from a branch를 선택합니다.
+6. Branch: main, Folder: /(root)를 선택하고 Save를 누릅니다.
+7. 잠시 기다리면 https://깃허브아이디.github.io/ichiban-kuji/ 주소로 접속할 수 있습니다.
+
+[기능]
+- 티켓 30장, A~E상 추첨
+- 참가자 이름 입력, 티켓 선택 및 중복 선택 방지
+- 마지막 티켓 LAST ONE 보너스
+- 추첨 기록, CSV 저장, 전체 초기화
+- 같은 기기/같은 브라우저의 localStorage에 진행 상태 저장
+
+주의: GitHub Pages 사이트와 저장소를 공개하면 누구나 사이트에 접속할 수 있습니다.
+""", encoding="utf-8")
+zip_path=Path("/mnt/data/ichiban-kuji-website.zip")
+with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
+    z.write(base/"index.html","ichiban-kuji/index.html")
+    z.write(base/"README.txt","ichiban-kuji/README.txt")
+print(f"ZIP created: {zip_path} ({zip_path.stat().st_size} bytes)")
+print(f"HTML created: {base/'index.html'} ({(base/'index.html').stat().st_size} bytes)")
