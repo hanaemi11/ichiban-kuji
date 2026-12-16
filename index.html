@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -5,129 +6,771 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#f36b21">
 <title>ICHIBAN KUJI | 제일복권</title>
+
 <style>
-:root{--orange:#f36b21;--deep:#d94d13;--cream:#fff8ef;--ink:#30251f;--line:#f4c5a8}
-*{box-sizing:border-box} body{margin:0;background:#fff7ef;color:var(--ink);font-family:Arial,"Noto Sans KR",sans-serif}
-header{background:var(--orange);color:white;padding:22px 16px 18px;text-align:center;border-bottom:7px solid #e65317}
-.brand{font-size:12px;letter-spacing:4px;font-weight:900}.logo{font-size:clamp(34px,8vw,54px);font-weight:1000;letter-spacing:-2px;margin:5px 0 0;text-shadow:2px 3px 0 #c94712}.sub{font-size:12px;letter-spacing:2px;font-weight:800}
-main{max-width:760px;margin:auto;padding:18px 14px 42px}
-.poster{background:white;border:3px solid var(--orange);border-radius:18px;padding:17px;text-align:center;box-shadow:0 5px 0 #f3c4a6;margin-bottom:16px}
-.poster .tag{display:inline-block;background:var(--orange);color:#fff;padding:5px 12px;border-radius:3px;font-weight:900;font-size:12px;letter-spacing:1px}
-.poster h1{font-size:25px;margin:10px 0 4px}.poster p{font-size:13px;color:#806b5e;margin:0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.stat{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-.stat small{display:block;color:#987b69;font-size:11px;font-weight:800}.stat strong{display:block;color:var(--deep);font-size:25px;margin-top:3px}
-.section-title{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:1000;margin:22px 2px 11px}.section-title:before{content:"";width:7px;height:21px;background:var(--orange);border-radius:4px}
-.prize-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.prize{background:white;border:1.5px solid #f0c5a8;border-radius:10px;text-align:center;padding:9px 3px 8px;min-width:0}
-.prize b{display:block;color:var(--orange);font-size:17px}.prize span{font-size:10px;color:#8a7467;display:block;margin-top:3px}.prize em{display:block;font-style:normal;font-size:11px;font-weight:900;margin-top:5px}
-.draw-area{background:#fff;border:2px solid var(--orange);border-radius:16px;padding:15px;margin-top:16px;text-align:center}
-.draw-area p{font-size:13px;color:#806b5e;line-height:1.55}
-.ticket-wrap{position:relative;max-width:440px;margin:17px auto 10px;touch-action:pan-y}
-.ticket{position:relative;overflow:hidden;min-height:178px;border:3px solid var(--orange);border-radius:8px;background:#fffaf4;box-shadow:0 5px 0 #f4c4a5}
-.ticket-inner{padding:17px 15px 20px;min-height:172px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ticket-kicker{font-size:11px;letter-spacing:3px;color:var(--orange);font-weight:900}
-.ticket-prize{font-size:34px;font-weight:1000;color:var(--deep);margin:5px 0}
-.ticket-name{font-size:14px;font-weight:800}
-.ticket-hint{font-size:11px;color:#9b8171;margin-top:7px}
-.tear-cover{position:absolute;inset:0;background:repeating-linear-gradient(135deg,#f47a32 0 12px,#f36b21 12px 24px);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .7s ease,opacity .7s ease;z-index:2}
-.tear-cover:before,.tear-cover:after{content:"";position:absolute;left:12px;right:12px;border-top:2px dashed rgba(255,255,255,.8)}
-.tear-cover:before{top:13px}.tear-cover:after{bottom:13px}
-.cover-logo{font-size:26px;font-weight:1000;letter-spacing:1px;text-shadow:1px 2px #bd4210}
-.cover-sub{font-size:11px;letter-spacing:3px;margin-top:4px}
-.tear-tab{position:absolute;z-index:3;right:0;top:50%;transform:translateY(-50%);background:#fff;color:var(--deep);border:2px solid var(--deep);border-right:0;border-radius:8px 0 0 8px;padding:10px 8px;font-size:11px;font-weight:1000;writing-mode:vertical-rl;cursor:ew-resize;touch-action:none}
-.ticket.revealed .tear-cover{transform:translateX(110%) rotate(8deg);opacity:0;pointer-events:none}
-.ticket.revealed .tear-tab{display:none}
-.ticket.revealed{animation:pop .45s ease}
-@keyframes pop{50%{transform:scale(1.025)}}
-button{border:0;border-radius:999px;background:var(--orange);color:white;font-size:16px;font-weight:900;padding:14px 25px;cursor:pointer;box-shadow:0 4px 0 #c94c16}
-button:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
-.secondary{background:#fff;color:var(--deep);border:2px solid var(--orange);box-shadow:none;padding:9px 16px;font-size:12px}
-.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
-.message{min-height:20px;font-size:12px;color:#a05c35;margin-top:8px}
-.history{background:white;border:1.5px solid var(--line);border-radius:12px;padding:12px}
-.history-row{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed #f1d7c7;font-size:13px}
-.history-row:last-child{border:0}.history-row b{color:var(--deep)}
-.empty{color:#a58f81;text-align:center;padding:15px;font-size:12px}
-footer{text-align:center;color:#b39a89;font-size:10px;margin:24px 0 0}
-@media(max-width:420px){.prize-grid{gap:4px}.prize{padding:8px 1px}.prize b{font-size:15px}.prize span{font-size:9px}.prize em{font-size:10px}}
+:root {
+  --orange: #f36b21;
+  --dark-orange: #d94d13;
+  --cream: #fff8ef;
+  --ink: #30251f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff7ef;
+  color: var(--ink);
+  font-family: Arial, "Noto Sans KR", sans-serif;
+}
+
+header {
+  background: var(--orange);
+  color: white;
+  padding: 24px 15px;
+  text-align: center;
+  border-bottom: 7px solid #e65317;
+}
+
+.brand {
+  font-size: 12px;
+  letter-spacing: 4px;
+  font-weight: 900;
+}
+
+.logo {
+  font-size: clamp(38px, 9vw, 58px);
+  font-weight: 1000;
+  margin: 7px 0;
+  text-shadow: 2px 3px 0 #c94712;
+}
+
+.sub {
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 760px;
+  margin: auto;
+  padding: 18px 14px 40px;
+}
+
+.poster {
+  background: white;
+  border: 3px solid var(--orange);
+  border-radius: 16px;
+  padding: 18px;
+  text-align: center;
+  box-shadow: 0 5px 0 #f3c4a6;
+}
+
+.poster h1 {
+  margin: 10px 0 5px;
+  font-size: 25px;
+}
+
+.poster p {
+  font-size: 13px;
+  color: #806b5e;
+  margin: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.stat {
+  background: white;
+  border: 2px solid #f4c5a8;
+  border-radius: 12px;
+  padding: 13px;
+  text-align: center;
+}
+
+.stat small {
+  display: block;
+  font-size: 11px;
+  color: #987b69;
+  font-weight: bold;
+}
+
+.stat strong {
+  display: block;
+  font-size: 26px;
+  color: var(--dark-orange);
+  margin-top: 4px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 1000;
+  margin: 23px 2px 12px;
+}
+
+.section-title:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 19px;
+  background: var(--orange);
+  margin-right: 9px;
+  vertical-align: middle;
+  border-radius: 4px;
+}
+
+.prize-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.prize {
+  background: white;
+  border: 1.5px solid #f0c5a8;
+  border-radius: 10px;
+  text-align: center;
+  padding: 12px 5px;
+}
+
+.prize b {
+  display: block;
+  color: var(--orange);
+  font-size: 19px;
+}
+
+.prize span {
+  display: block;
+  font-size: 11px;
+  color: #8a7467;
+  margin-top: 4px;
+}
+
+.panel {
+  background: white;
+  border: 2px solid var(--orange);
+  border-radius: 16px;
+  padding: 16px;
+  margin-top: 18px;
+  text-align: center;
+}
+
+.note {
+  font-size: 12px;
+  color: #927968;
+  line-height: 1.6;
+}
+
+.ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.ticket {
+  min-height: 85px;
+  border: 2px solid var(--orange);
+  border-radius: 9px;
+  background: repeating-linear-gradient(
+    135deg,
+    #fff8ef,
+    #fff8ef 8px,
+    #fff0e2 8px,
+    #fff0e2 16px
+  );
+  color: var(--dark-orange);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 5px;
+  box-shadow: 0 3px 0 #f3c4a6;
+}
+
+.ticket strong {
+  font-size: 24px;
+}
+
+.ticket span {
+  font-size: 9px;
+  font-weight: bold;
+}
+
+.ticket.used {
+  background: #eee9e3;
+  border-color: #c9bdb2;
+  color: #a99d92;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.ticket.selected {
+  background: var(--orange);
+  color: white;
+  border-color: var(--dark-orange);
+}
+
+.draw-area {
+  margin-top: 20px;
+  background: #fff8ef;
+  border: 2px dashed var(--orange);
+  border-radius: 14px;
+  padding: 15px;
+}
+
+.draw-area h3 {
+  color: var(--dark-orange);
+  margin: 3px 0 8px;
+}
+
+.ticket-wrap {
+  position: relative;
+  max-width: 430px;
+  margin: 16px auto;
+  touch-action: pan-y;
+}
+
+.result-ticket {
+  position: relative;
+  overflow: hidden;
+  min-height: 185px;
+  border: 3px solid var(--orange);
+  border-radius: 9px;
+  background: white;
+  box-shadow: 0 5px 0 #f4c4a5;
+}
+
+.ticket-inner {
+  min-height: 179px;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ticket-kicker {
+  color: var(--orange);
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+
+.result-grade {
+  color: var(--dark-orange);
+  font-size: 40px;
+  font-weight: 1000;
+  margin: 7px 0;
+}
+
+.result-name {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    135deg,
+    #f47a32 0 12px,
+    #f36b21 12px 24px
+  );
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform .7s ease, opacity .7s ease;
+}
+
+.cover:before,
+.cover:after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  border-top: 2px dashed white;
+}
+
+.cover:before { top: 13px; }
+.cover:after { bottom: 13px; }
+
+.cover-logo {
+  font-size: 27px;
+  font-weight: 1000;
+}
+
+.cover-sub {
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 5px;
+}
+
+.tear-tab {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  background: white;
+  color: var(--dark-orange);
+  border: 2px solid var(--dark-orange);
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+  padding: 10px 7px;
+  writing-mode: vertical-rl;
+  font-size: 11px;
+  font-weight: 1000;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.result-ticket.revealed .cover {
+  transform: translateX(110%) rotate(8deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.result-ticket.revealed .tear-tab {
+  display: none;
+}
+
+.message {
+  font-size: 13px;
+  color: var(--dark-orange);
+  min-height: 20px;
+  margin: 10px 0;
+}
+
+button {
+  border: 0;
+  border-radius: 999px;
+  background: var(--orange);
+  color: white;
+  font-size: 15px;
+  font-weight: 900;
+  padding: 13px 22px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #c94c16;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: white;
+  color: var(--dark-orange);
+  border: 2px solid var(--orange);
+  box-shadow: none;
+  font-size: 12px;
+  padding: 10px 16px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.history {
+  text-align: left;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 2px;
+  border-bottom: 1px dashed #f1d7c7;
+  font-size: 13px;
+}
+
+.history-row b {
+  color: var(--dark-orange);
+}
+
+.empty {
+  text-align: center;
+  color: #a58f81;
+  font-size: 13px;
+  padding: 15px;
+}
+
+footer {
+  text-align: center;
+  color: #b39a89;
+  font-size: 10px;
+  margin-top: 25px;
+}
+
+@media(max-width:420px) {
+  .ticket-grid { gap: 5px; }
+  .ticket { min-height: 72px; }
+  .ticket strong { font-size: 20px; }
+}
 </style>
 </head>
+
 <body>
-<header><div class="brand">BANDAI SPIRITS PRESENTS</div><div class="logo">一番くじ</div><div class="sub">ICHIBAN KUJI · 제일복권</div></header>
+
+<header>
+  <div class="brand">BANDAI SPIRITS PRESENTS</div>
+  <div class="logo">一番くじ</div>
+  <div class="sub">ICHIBAN KUJI · 제일복권</div>
+</header>
+
 <main>
-  <section class="poster">
-    <span class="tag">SPECIAL LOTTERY</span>
-    <h1>오늘의 제일복권</h1>
-    <p>티켓을 한 장 선택하고, 종이를 찢어 결과를 확인하세요!</p>
-  </section>
-  <div class="stats">
-    <div class="stat"><small>남은 티켓</small><strong id="remaining">30</strong></div>
-    <div class="stat"><small>뽑은 티켓</small><strong id="drawn">0</strong></div>
+
+<section class="poster">
+  <h1>오늘의 제일복권</h1>
+  <p>원하는 티켓을 선택하고 행운을 확인하세요!</p>
+</section>
+
+<div class="stats">
+  <div class="stat">
+    <small>남은 티켓</small>
+    <strong id="remaining">30</strong>
   </div>
-  <div class="section-title">경품 라인업</div>
-  <div class="prize-grid">
-    <div class="prize"><b>A상</b><span>최고 등급</span><em>1개</em></div>
-    <div class="prize"><b>B상</b><span>스페셜</span><em>2개</em></div>
-    <div class="prize"><b>C상</b><span>레어</span><em>4개</em></div>
-    <div class="prize"><b>D상</b><span>굿즈</span><em>8개</em></div>
-    <div class="prize"><b>E상</b><span>참가상</span><em>15개</em></div>
+  <div class="stat">
+    <small>뽑은 티켓</small>
+    <strong id="drawn">0</strong>
   </div>
-  <section class="draw-area">
-    <div class="section-title" style="justify-content:center;margin-top:3px">복권 뽑기</div>
-    <p>아래 버튼을 눌러 티켓을 준비한 다음,<br>주황색 티켓의 오른쪽 탭을 왼쪽에서 오른쪽으로 밀어 뜯어보세요.</p>
-    <div class="ticket-wrap">
-      <div class="ticket" id="ticket">
-        <div class="ticket-inner">
-          <div class="ticket-kicker">YOUR RESULT</div>
-          <div class="ticket-prize" id="prizeLetter">???</div>
-          <div class="ticket-name" id="prizeName">당첨 결과가 여기에 표시됩니다</div>
-          <div class="ticket-hint" id="prizeHint">티켓을 뜯어 확인하세요!</div>
-        </div>
-        <div class="tear-cover" id="cover"><div class="cover-logo">一番くじ</div><div class="cover-sub">PULL & REVEAL</div><div class="ticket-hint" style="color:#fff">SPECIAL TICKET</div></div>
-        <div class="tear-tab" id="tearTab">여기를 밀어 뜯기 ◀</div>
+</div>
+
+<div class="section-title">경품 라인업</div>
+
+<div class="prize-grid">
+  <div class="prize"><b>A상</b><span>1개</span></div>
+  <div class="prize"><b>B상</b><span>2개</span></div>
+  <div class="prize"><b>C상</b><span>4개</span></div>
+  <div class="prize"><b>D상</b><span>8개</span></div>
+  <div class="prize"><b>E상</b><span>15개</span></div>
+  <div class="prize"><b>LAST ONE</b><span>마지막 티켓 보너스</span></div>
+</div>
+
+<section class="panel">
+  <div class="section-title">티켓 선택</div>
+  <p class="note">원하는 번호의 티켓을 한 장 선택해 주세요.</p>
+  <div class="ticket-grid" id="tickets"></div>
+</section>
+
+<section class="panel">
+  <div class="section-title">당첨 결과 확인</div>
+  <p class="note">티켓을 선택한 후 오른쪽 탭을 손가락으로 밀어 뜯어보세요!</p>
+
+  <div class="ticket-wrap">
+    <div class="result-ticket" id="resultTicket">
+      <div class="ticket-inner">
+        <div class="ticket-kicker">YOUR RESULT</div>
+        <div class="result-grade" id="grade">???</div>
+        <div class="result-name" id="prizeName">티켓을 선택해 주세요</div>
+        <div class="note" id="lastText"></div>
       </div>
+
+      <div class="cover" id="cover">
+        <div class="cover-logo">一番くじ</div>
+        <div class="cover-sub">PULL & REVEAL</div>
+        <div style="font-size:11px;margin-top:8px">SPECIAL TICKET</div>
+      </div>
+
+      <div class="tear-tab" id="tearTab">여기를 밀어 뜯기 ◀</div>
     </div>
-    <div class="message" id="message">먼저 티켓을 준비해 주세요.</div>
-    <button id="drawBtn">티켓 한 장 뽑기</button>
-    <div class="controls">
-      <button class="secondary" id="resetBtn">새 판 시작</button>
-      <button class="secondary" id="csvBtn">결과 저장하기</button>
-    </div>
-  </section>
-  <div class="section-title">당첨 기록</div>
-  <section class="history" id="history"><div class="empty">아직 뽑은 티켓이 없습니다.</div></section>
-  <footer>본 페이지의 추첨 기록은 현재 사용 중인 브라우저에 저장됩니다.</footer>
+  </div>
+
+  <div class="message" id="message">
+    먼저 티켓 번호를 선택해 주세요.
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-title">추첨 기록</div>
+  <div class="history" id="history">
+    <div class="empty">아직 추첨 기록이 없습니다.</div>
+  </div>
+
+  <div class="controls">
+    <button class="secondary" id="export">기록 CSV 저장</button>
+    <button class="secondary" id="reset">새 판 시작</button>
+  </div>
+
+  <p class="note">
+    추첨 기록은 현재 브라우저에 자동 저장됩니다.
+    같은 아이패드와 같은 브라우저에서 이어서 사용할 수 있습니다.
+  </p>
+</section>
+
+<footer>
+  ICHIBAN KUJI · HAVE A LUCKY DAY!
+</footer>
+
 </main>
+
 <script>
-const TOTAL=30, initial=[...Array(1).fill("A"),...Array(2).fill("B"),...Array(4).fill("C"),...Array(8).fill("D"),...Array(15).fill("E")];
-const names={A:"A상 당첨!",B:"B상 당첨!",C:"C상 당첨!",D:"D상 당첨!",E:"E상 당첨!"};
-let bag=[],history=[],pending=null,revealed=false,dragging=false,startX=0,lastX=0;
-const $=id=>document.getElementById(id);
-function save(){localStorage.setItem("ichibanKujiBag",JSON.stringify(bag));localStorage.setItem("ichibanKujiHistory",JSON.stringify(history))}
-function load(){try{bag=JSON.parse(localStorage.getItem("ichibanKujiBag"))||[...initial];history=JSON.parse(localStorage.getItem("ichibanKujiHistory"))||[]}catch(e){bag=[...initial];history=[]}}
-function render(){
- $("remaining").textContent=bag.length;$("drawn").textContent=history.length;
- $("history").innerHTML=history.length?history.slice().reverse().map((x,i)=>`<div class="history-row"><span>${history.length-i}번째 추첨</span><b>${x.prize} · ${x.name}</b></div>`).join(""):'<div class="empty">아직 뽑은 티켓이 없습니다.</div>';
- $("drawBtn").disabled=bag.length===0||pending!==null;
+const KEY = "ichiban-kuji-orange-v2";
+
+const prizePool = [
+  "A상",
+  "B상", "B상",
+  "C상", "C상", "C상", "C상",
+  "D상", "D상", "D상", "D상",
+  "D상", "D상", "D상", "D상",
+  ...Array(15).fill("E상")
+];
+
+let state;
+let pending = null;
+let revealed = false;
+let dragging = false;
+let startX = 0;
+
+function freshState() {
+  const prizes = [...prizePool];
+
+  for (let i = prizes.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [prizes[i], prizes[j]] = [prizes[j], prizes[i]];
+  }
+
+  return {
+    prizes,
+    drawn: [],
+    history: []
+  };
 }
-function resetTicket(){ $("ticket").classList.remove("revealed");$("prizeLetter").textContent="???";$("prizeName").textContent="당첨 결과가 여기에 표시됩니다";$("prizeHint").textContent="티켓을 뜯어 확인하세요!";$("message").textContent="티켓을 준비해 주세요.";revealed=false}
-$("drawBtn").addEventListener("click",()=>{
- if(!bag.length||pending)return;
- const idx=Math.floor(Math.random()*bag.length);pending=bag.splice(idx,1)[0];save();resetTicket();$("message").textContent="티켓이 준비됐어요! 오른쪽 탭을 밀어 뜯어보세요.";render();
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+
+    if (
+      saved &&
+      Array.isArray(saved.prizes) &&
+      Array.isArray(saved.drawn) &&
+      Array.isArray(saved.history)
+    ) {
+      return saved;
+    }
+  } catch (e) {}
+
+  return freshState();
+}
+
+function saveState() {
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function render() {
+  $("remaining").textContent =
+    state.prizes.length - state.drawn.length;
+
+  $("drawn").textContent = state.drawn.length;
+
+  const grid = $("tickets");
+  grid.innerHTML = "";
+
+  state.prizes.forEach((prize, i) => {
+    const used = state.drawn.includes(i);
+
+    const button = document.createElement("button");
+    button.className = "ticket" + (used ? " used" : "");
+
+    button.disabled = used;
+
+    button.innerHTML = used
+      ? "<strong>✓</strong><span>DRAWN</span>"
+      : `<strong>${String(i + 1).padStart(2, "0")}</strong><span>SELECT</span>`;
+
+    button.addEventListener("click", () => selectTicket(i));
+
+    grid.appendChild(button);
+  });
+
+  const history = $("history");
+  history.innerHTML = "";
+
+  if (state.history.length === 0) {
+    history.innerHTML =
+      '<div class="empty">아직 추첨 기록이 없습니다.</div>';
+  }
+
+  [...state.history].reverse().forEach((item, i) => {
+    const row = document.createElement("div");
+    row.className = "history-row";
+
+    const left = document.createElement("span");
+    left.textContent =
+      `${state.history.length - i}번째 · ${item.ticket}번 티켓`;
+
+    const right = document.createElement("b");
+    right.textContent =
+      item.prize + (item.last ? " + LAST ONE" : "");
+
+    row.append(left, right);
+    history.appendChild(row);
+  });
+}
+
+function resetResult() {
+  $("resultTicket").classList.remove("revealed");
+  $("grade").textContent = "???";
+  $("prizeName").textContent = "티켓을 선택해 주세요";
+  $("lastText").textContent = "";
+  $("message").textContent = "먼저 티켓 번호를 선택해 주세요.";
+
+  pending = null;
+  revealed = false;
+}
+
+function selectTicket(index) {
+  if (state.drawn.includes(index)) return;
+
+  pending = index;
+  revealed = false;
+
+  $("resultTicket").classList.remove("revealed");
+  $("grade").textContent = "???";
+  $("prizeName").textContent = `${index + 1}번 티켓`;
+  $("lastText").textContent = "";
+  $("message").textContent =
+    "티켓이 준비됐어요! 오른쪽 탭을 밀어 뜯어보세요.";
+}
+
+function reveal() {
+  if (pending === null || revealed) return;
+
+  revealed = true;
+
+  const index = pending;
+  const prize = state.prizes[index];
+
+  const last =
+    state.drawn.length === state.prizes.length - 1;
+
+  state.drawn.push(index);
+
+  state.history.push({
+    ticket: index + 1,
+    prize,
+    last,
+    time: new Date().toLocaleString("ko-KR")
+  });
+
+  $("resultTicket").classList.add("revealed");
+  $("grade").textContent = prize;
+  $("prizeName").textContent = "축하합니다!";
+  $("lastText").textContent = last
+    ? "마지막 티켓의 주인공! LAST ONE 보너스!"
+    : "";
+
+  $("message").textContent = last
+    ? "마지막 티켓! LAST ONE 보너스까지 당첨!"
+    : `${prize} 당첨! 축하합니다!`;
+
+  pending = null;
+
+  saveState();
+  render();
+}
+
+const tearTab = $("tearTab");
+
+tearTab.addEventListener("pointerdown", e => {
+  if (pending === null || revealed) return;
+
+  dragging = true;
+  startX = e.clientX;
+
+  tearTab.setPointerCapture(e.pointerId);
 });
-function reveal(){
- if(!pending||revealed)return;revealed=true;
- $("ticket").classList.add("revealed");$("prizeLetter").textContent=pending+"상";$("prizeName").textContent=names[pending];$("prizeHint").textContent="축하합니다!";$("message").textContent="당첨 결과를 확인했어요!";
- history.push({prize:pending,name:names[pending],time:new Date().toISOString()});pending=null;save();render();
-}
-const tab=$("tearTab");
-tab.addEventListener("pointerdown",e=>{if(!pending||revealed)return;dragging=true;startX=e.clientX;lastX=startX;tab.setPointerCapture(e.pointerId);});
-tab.addEventListener("pointermove",e=>{if(!dragging)return;lastX=e.clientX;const distance=Math.max(0,lastX-startX);if(distance>75)reveal();});
-function endDrag(){dragging=false}
-tab.addEventListener("pointerup",endDrag);tab.addEventListener("pointercancel",endDrag);
-$("resetBtn").addEventListener("click",()=>{if(!confirm("현재 판의 추첨 기록과 남은 티켓을 모두 초기화하고 새 판을 시작할까요?"))return;bag=[...initial];history=[];pending=null;save();resetTicket();render()});
-$("csvBtn").addEventListener("click",()=>{if(!history.length){alert("저장할 추첨 결과가 없습니다.");return}const rows=[["순번","등급","결과"],...history.map((x,i)=>[i+1,x.prize,x.name])];const csv="\uFEFF"+rows.map(r=>r.join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="ichiban-kuji-results.csv";a.click();URL.revokeObjectURL(a.href)});
-load();render();resetTicket();
+
+tearTab.addEventListener("pointermove", e => {
+  if (!dragging) return;
+
+  if (e.clientX - startX > 65) {
+    dragging = false;
+    reveal();
+  }
+});
+
+tearTab.addEventListener("pointerup", () => {
+  dragging = false;
+});
+
+tearTab.addEventListener("pointercancel", () => {
+  dragging = false;
+});
+
+$("reset").addEventListener("click", () => {
+  if (!confirm("모든 티켓과 추첨 기록을 초기화하고 새 판을 시작할까요?")) {
+    return;
+  }
+
+  state = freshState();
+
+  saveState();
+  resetResult();
+  render();
+});
+
+$("export").addEventListener("click", () => {
+  if (state.history.length === 0) {
+    alert("저장할 추첨 기록이 없습니다.");
+    return;
+  }
+
+  const rows = [
+    ["순번", "티켓 번호", "당첨 등급", "LAST ONE", "추첨 시각"],
+    ...state.history.map((item, i) => [
+      i + 1,
+      item.ticket,
+      item.prize,
+      item.last ? "Y" : "",
+      item.time
+    ])
+  ];
+
+  const csv = "\uFEFF" + rows
+    .map(row =>
+      row.map(value =>
+        '"' + String(value).replaceAll('"', '""') + '"'
+      ).join(",")
+    )
+    .join("\n");
+
+  const url = URL.createObjectURL(
+    new Blob([csv], { type: "text/csv;charset=utf-8;" })
+  );
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "ichiban-kuji-history.csv";
+  a.click();
+
+  URL.revokeObjectURL(url);
+});
+
+state = loadState();
+render();
+resetResult();
 </script>
-</body></html>
+
+</body>
+</html>
